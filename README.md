@@ -3,8 +3,8 @@
 <h1 align="center">MacBox Phone</h1>
 
 <p align="center">
-  <b>Painel de mesa em tempo real no Samsung Galaxy A36 para macOS (Apple Silicon) e Google Antigravity / Gemini</b><br>
-  Monitoramento de hardware, cotas e resumos em tempo real do Antigravity, alertas de 95% de cota e SSD, Speedtest nativo, Pomodoro e hidratação — 100% local via Wi-Fi ou USB, sem nuvem.
+  <b>Painel de mesa em tempo real para qualquer Android (7.0+) integrado ao macOS (Apple Silicon) e Google Antigravity / Gemini</b><br>
+  Monitoramento de hardware, cotas e resumos em tempo real do Antigravity, alertas de 95% de cota e SSD, Speedtest nativo, Pomodoro, hidratação e controle por gestos via câmera frontal — 100% local via Wi-Fi ou USB, sem nuvem. <i>(Validado em referência com um Samsung Galaxy A36.)</i>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 
 ## Visão Geral do Sistema
 
-O **MacBox Phone** transforma um smartphone Android dedicado (configurado no **Samsung Galaxy A36** com tela Super AMOLED e modo launcher) em uma central de comando e observabilidade ao lado do Mac:
+O **MacBox Phone** transforma qualquer smartphone ou tablet Android (7.0+, em modo tela cheia ou launcher) em uma central de comando e observabilidade ao lado do Mac:
 
 | Módulo | O que exibe e faz | Implementação |
 |---|---|---|
@@ -25,8 +25,8 @@ O **MacBox Phone** transforma um smartphone Android dedicado (configurado no **S
 | **Speedtest da Rede de Casa** | Mede Download/Upload (Mbps), Responsiveness (RPM) e latência via `networkQuality` nativo do macOS com 1 toque | [phonebox-speedtest.py](macbox/phonebox-speedtest.py) |
 | **Foco, Pomodoro & Meta de Água** | Timer Pomodoro (`25/5/15 min`), controle de ingestão diária de água com lembretes a cada 60 min e botão **Meta Água (ml)** ajustável direto do celular (`500` a `6000 ml`) | [phonebox-water-goal.py](macbox/phonebox-water-goal.py) |
 | **Clima, Fuso & Controles de Tela** | Clima de **Goiânia**, fuso de **Brasília (`America/Sao_Paulo`)**, mídia (Spotify), processos pesados, rotação automática a cada `15s`, proteção AMOLED (`pixelShift`), **Desligar Tela** e **Ligar Tela** (`caffeinate`) | [macbox/README.md](macbox/README.md) |
+| **Gestos pela Câmera Frontal + HUD 3D** | Passa de página sem tocar na tela apenas com **mão aberta** (ignora punho fechado), HUD estilo Kinect com nuvem matricial 3D de 21 pontos ao vivo e proteção térmica (`41 °C`) | [HandGestureController.kt](android/app/src/main/java/net/oxog/phonebox/deskpanel/HandGestureController.kt) · [HandHudOverlayView.kt](android/app/src/main/java/net/oxog/phonebox/deskpanel/HandHudOverlayView.kt) |
 | **Estudo: Comandos Remotos Antigravity** | Arquitetura detalhada para aprovar comandos (`PreToolUse`) e enviar novas instruções ao Antigravity pelo celular | [docs/ANTIGRAVITY-REMOTE-CONTROL.md](docs/ANTIGRAVITY-REMOTE-CONTROL.md) |
-| **Estudo: Gestos pela Câmera Frontal** | Análise técnica com **CameraX + MediaPipe GestureRecognizer** para trocar páginas com movimento da mão no ar | [docs/GESTURE-CONTROL-STUDY.md](docs/GESTURE-CONTROL-STUDY.md) |
 
 ---
 
@@ -53,7 +53,7 @@ flowchart LR
 
     AGENT <-->|"Wi-Fi TLS / USB adb reverse<br/>(Sem nuvem)"| PHONE
 
-    subgraph PHONE["Samsung Galaxy A36 (Modo Launcher + Super AMOLED)"]
+    subgraph PHONE["Qualquer Android 7.0+ (Modo Launcher · Ref: Galaxy A36)"]
         PAGES["Rotação Automática (15s)<br/>Início · Resumo · Antigravity Live · Sessões<br/>Sistema & SSD · Foco & Água · Processos · Atalhos · Música"]
         UX["Clima Goiânia · Horário Brasília · Proteção Burn-in"]
     end
@@ -97,6 +97,6 @@ macbox_phone/
 
 ## Créditos e Licença
 
-- **Idealização, customização macOS/Antigravity, automações e implantação no Galaxy A36:** **Daniel Junior Barbosa da Silva** ([DLMIDIA](https://github.com/DLMIDIA))
+- **Idealização, customização macOS/Antigravity, gestos CameraX/MediaPipe e automações:** **Daniel Junior Barbosa da Silva** ([DLMIDIA](https://github.com/DLMIDIA))
 - **Projeto base open-source (PhoneBox):** **Ersin Koç** ([ersinkoc/phonebox](https://github.com/ersinkoc/phonebox))
 - **Licença:** MIT — consulte o arquivo [LICENSE](LICENSE).

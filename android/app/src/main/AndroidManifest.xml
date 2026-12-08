@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Dictation widget only: asked for the first time its microphone button is tapped -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Hands-free front-camera page swipe gestures (MediaPipe GestureRecognizer) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <!-- Next alarm widget only: opens the Clock app's screen for a new alarm (a normal permission, never asked) -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- The app's own update over the paired link, for a phone whose USB port only charges (#1274): only when the update

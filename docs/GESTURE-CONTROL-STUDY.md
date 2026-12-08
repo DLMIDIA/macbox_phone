@@ -1,14 +1,18 @@
-# Controle por Gestos pela Câmera Frontal (Estudo Técnico — Galaxy A36)
+# Controle por Gestos pela Câmera Frontal + HUD (Android 7.0+)
 
-Este estudo avalia a viabilidade, as bibliotecas open-source no GitHub e a arquitetura recomendada para permitir **trocar páginas e controlar o MacBox Phone sem tocar na tela**, usando a câmera frontal do **Samsung Galaxy A36**.
+Este documento registra a arquitetura e a implementação ativa no **MacBox Phone** para **trocar páginas sem tocar na tela** usando a câmera frontal de qualquer Android compatível *(validado em referência no Samsung Galaxy A36)*.
 
 ---
 
-## 1. Viabilidade no Galaxy A36
+## 1. Como foi implementado no App Android
 
-**Sim, funciona perfeitamente em tempo real no aparelho.**
-- O Galaxy A36 roda **Android 15** com **Snapdragon 6 Gen 3**, suficiente para inferência local on-device a 600–700 ms/s de latência imperceptível em baixa resolução (`480×360` ou `640×480`), **sem depender de nuvem**.
-- O código atual do app Android em [MainActivity.kt](../android/app/src/main/java/net/oxog/phonebox/deskpanel/MainActivity.kt) já implementa `SensorEventListener` com `Sensor.TYPE_LIGHT` e `Sensor.TYPE_PROXIMITY` (`proximityWake`), além de já possuir métodos de navegação entre páginas (como as teclas de volume em `VolumeKeys.kt`).
+- **[HandGestureController.kt](../android/app/src/main/java/net/oxog/phonebox/deskpanel/HandGestureController.kt):** pipeline local on-device usando **Android CameraX (`ImageAnalysis`, `480×360`)** + **MediaPipe Tasks Vision (`GestureRecognizer` com `gesture_recognizer.task`)**.
+- **Filtro estrito de mão aberta (`isOpenPalm`):** aceita somente `Open_Palm` (ou ao menos 3 dos 4 dedos claramente estendidos em relação ao pulso) e **ignora explicitamente punhos fechados (`Closed_Fist`)**, limpando o buffer para evitar trocas acidentais.
+- **[HandHudOverlayView.kt](../android/app/src/main/java/net/oxog/phonebox/deskpanel/HandHudOverlayView.kt):** HUD translúcido estilo **Kinect / matriz 3D** sobre o `WebView` (sem interceptar toques) com:
+  - indicador discreto no canto superior direito (`✋ Gestos` → `✋ Mão 3D ativa` / `✊ Punho ignorado`);
+  - projeção ao vivo dos **21 landmarks 3D `(x, y, z)`** e **21 conexões ósseas** com nuvem de pontos matricial sombreada pela profundidade (`z`) sem exibir a imagem bruta da câmera;
+  - badge direcional breve (`← Anterior` / `Próxima →`) no momento da troca.
+- **Proteção térmica:** pausa automaticamente a análise se a bateria atingir `41 °C`.
 
 ---
 

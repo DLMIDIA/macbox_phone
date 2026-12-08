@@ -1,6 +1,6 @@
-# MacBox Phone — Adaptações Locais (macOS + Galaxy A36 + Google Antigravity)
+# MacBox Phone — Adaptações Locais (macOS + Android + Google Antigravity)
 
-Esta pasta reúne todos os scripts criados para transformar um **Samsung Galaxy A36** em um painel lateral dedicado para **macOS** com foco exclusivo no **Google Antigravity / Gemini**.
+Esta pasta reúne todos os scripts criados para transformar qualquer **smartphone ou tablet Android (7.0+)** em um painel lateral dedicado para **macOS** com foco exclusivo no **Google Antigravity / Gemini** *(testado em referência no Samsung Galaxy A36)*.
 
 ## Scripts incluídos
 

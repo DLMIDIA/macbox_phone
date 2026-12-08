@@ -85,6 +85,15 @@ class MainActivity : Activity(), SensorEventListener {
     // Set first in onDestroy: dictation and stream callbacks already queued on the UI thread then skip the destroyed WebView.
     @Volatile private var destroyed = false
     private val dictation by lazy { Dictation(this) { script -> if (!destroyed) web.evaluateJavascript(script, null) } }
+    private val gestureHud by lazy { HandHudOverlayView(this) }
+    private val handGesturesLazy = lazy {
+        HandGestureController(this, gestureHud) { dir ->
+            if (!destroyed && hasWeb) {
+                web.evaluateJavascript("window.onAndroidKey && window.onAndroidKey('$dir')", null)
+            }
+        }
+    }
+    private val handGestures get() = handGesturesLazy.value
     private lateinit var link: AgentLink
     private lateinit var stream: AgentStream
     @Volatile private var resumed = false
@@ -479,7 +488,7 @@ class MainActivity : Activity(), SensorEventListener {
         }
 
         web = createPanelWebView() ?: run { showWebViewFailure(); return }
-        setContentView(web)
+        setPanelContentView(web)
 
         if (panelPreferences.getBoolean(STORAGE_MOVED, false)) loadPanel() else moveStorage()
         hideSystemUi()
@@ -586,10 +595,20 @@ class MainActivity : Activity(), SensorEventListener {
         gone.destroy()
         val fresh = createPanelWebView() ?: run { showWebViewFailure(); return }
         web = fresh
-        setContentView(fresh)
+        setPanelContentView(fresh)
         hideSystemUi()
         standbyApplyKeepAwake()
         loadPanel()
+    }
+
+    private fun setPanelContentView(panel: WebView) {
+        (panel.parent as? ViewGroup)?.removeView(panel)
+        (gestureHud.parent as? ViewGroup)?.removeView(gestureHud)
+        val container = android.widget.FrameLayout(this).apply {
+            addView(panel, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(gestureHud, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        setContentView(container)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -910,12 +929,15 @@ class MainActivity : Activity(), SensorEventListener {
         hideSystemUi()
         sensors?.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        handGestures.start()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Dictation.PERMISSION_REQUEST)
             dictation.onPermission(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+        if (requestCode == HandGestureController.PERMISSION_REQUEST)
+            handGestures.onPermission(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
     }
 
     private fun pushPhoneMedia(json: String) {
@@ -933,6 +955,7 @@ class MainActivity : Activity(), SensorEventListener {
         link.searchesAutomatically = false
         PhoneMediaMonitor.onChange = null
         dictation.cancel(0) // the microphone is never left open behind another app or a dark screen
+        if (handGesturesLazy.isInitialized()) handGestures.stop()
         sensors?.unregisterListener(this)
         sensorHandler.removeCallbacks(lightFlush)
         stream.stop()
@@ -956,6 +979,7 @@ class MainActivity : Activity(), SensorEventListener {
         standbyProbes.shutdownNow()
         fdChecks.shutdownNow()
         dictation.cancel(0)
+        if (handGesturesLazy.isInitialized()) handGestures.close()
         if (phoneAppsLazy.isInitialized()) phoneApps.close()
         if (appUpdateLazy.isInitialized()) { AppUpdate.onState = null; appUpdateLazy.value.close() }
         sensors?.unregisterListener(this)

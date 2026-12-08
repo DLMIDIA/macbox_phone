@@ -15,10 +15,10 @@ android {
 
     defaultConfig {
         applicationId = "net.oxog.phonebox.deskpanel"
-        minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
+        minSdk = 24 // Android 7.0+ (required by MediaPipe Vision Tasks)
         targetSdk = 35
-        versionCode = 73
-        versionName = "0.10.19"
+        versionCode = 999
+        versionName = "0.10.20-macbox"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -66,6 +66,12 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
+    val cameraxVersion = "1.3.4"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.lifecycle:lifecycle-runtime:2.8.7")
+    implementation("com.google.mediapipe:tasks-vision:0.10.21")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation("junit:junit:4.13.2")
