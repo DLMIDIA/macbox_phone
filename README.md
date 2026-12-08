@@ -1,6 +1,59 @@
 <p align="center"><img src="agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">MacBox Phone — Painel macOS + Galaxy A36 + Google Antigravity</h1>
+
+<p align="center">
+  <b>Baseado no projeto open-source <a href="https://github.com/ersinkoc/phonebox">ersinkoc/phonebox</a> · Adaptado para macOS (Apple Silicon), Galaxy A36 (Super AMOLED) e Google Antigravity</b>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/macbox-hero.jpg" width="900" alt="MacBox Phone rodando em um Galaxy A36 ao lado do Mac">
+</p>
+
+## Recursos e Adaptações Implementadas
+
+| Módulo | O que entrega no painel | Implementação |
+|---|---|---|
+| **Google Antigravity exclusivo** | Cotas de 5h e semanal, previsão de reset, sessões ativas com modelo (`gemini-4-hydrogen-high`) e títulos | [agy-keychain-bridge.sh](macbox/agy-keychain-bridge.sh) + `codexBar.providers = ["antigravity"]` |
+| **Hooks de notificação** | Alertas com som, vibração e despertar da tela ao iniciar/concluir tarefas do Antigravity | [antigravity-phonebox-hook.py](macbox/antigravity-phonebox-hook.py) (`SessionStart` / `Stop`) |
+| **Monitor de SSD & Alertas** | Uso do SSD principal (`/`) e volumes extras com alerta automático quando passa de 90% | [phonebox-monitor.py](macbox/phonebox-monitor.py) (`launchd` a cada 60s) |
+| **Speedtest nativo (macOS)** | Medição de Download/Upload (Mbps), Responsiveness (RPM) e latência via `networkQuality` com 1 toque | [phonebox-speedtest.py](macbox/phonebox-speedtest.py) |
+| **Foco & Hidratação** | Timer Pomodoro (25/5/15 min), controle nativo de ingestão de água (meta 2 L + lembretes a cada 60 min) e inbox de notificações | Página `Foco & Água` (`pomodoro` + `water-intake` + `inbox`) |
+| **Galaxy A36 Launcher & AMOLED** | Modo launcher (`HomeAlias`), proteção contra burn-in (`pixelShift`), idioma `pt-BR`, clima de **Goiânia**, fuso de **Brasília** e rotação automática a cada 15s | `config.json` + [Guia MacBox](macbox/README.md) |
+| **Controle Remoto de Tela** | Botões lado a lado para **Desligar Tela** (`pmset displaysleepnow`) e **Ligar Tela** (`caffeinate -u -t 2`) | Página `Atalhos` |
+| **Estudo: Instruções Remotas** | Arquitetura completa para aprovar comandos (`PreToolUse`) e enviar instruções ao Antigravity pelo celular | [ANTIGRAVITY-REMOTE-CONTROL.md](docs/ANTIGRAVITY-REMOTE-CONTROL.md) |
+
+## Arquitetura Local-First (Zero Nuvem)
+
+<p align="center">
+  <img src="docs/screenshots/macbox-architecture.jpg" width="900" alt="Arquitetura MacBox Phone entre macOS e Galaxy A36">
+</p>
+
+```mermaid
+flowchart LR
+    subgraph MAC["Mac (Apple Silicon · 127.0.0.1:8765)"]
+        AGY["Google Antigravity / Gemini<br/>(Cotas + Sessões + Hooks)"]
+        MON["phonebox-monitor.py<br/>(SSD + Alertas + Status)"]
+        SPD["phonebox-speedtest.py<br/>(Apple networkQuality)"]
+        AGENT["PhoneBoxAgent<br/>(Agente Local + Webhooks)"]
+        AGY --> AGENT
+        MON --> AGENT
+        SPD --> AGENT
+    end
+
+    AGENT <-->|"Wi-Fi TLS / USB adb reverse<br/>(Sem nuvem)"| PHONE
+
+    subgraph PHONE["Samsung Galaxy A36 (Launcher + Super AMOLED)"]
+        PAGES["Rotação Automática (15s)<br/>Início · Resumo · Antigravity · Sessões<br/>Sistema & SSD · Foco & Água · Atalhos"]
+        OLED["Proteção Burn-in + Clima Goiânia + Horário Brasília"]
+    end
+```
+
+👉 Veja os detalhes completos de configuração em [macbox/README.md](macbox/README.md) e o estudo de comandos remotos em [docs/ANTIGRAVITY-REMOTE-CONTROL.md](docs/ANTIGRAVITY-REMOTE-CONTROL.md).
+
+---
+
+<h2 align="center">Documentação Original do Projeto Base (PhoneBox)</h2>
 
 <p align="center">
   <b>English</b> ·
