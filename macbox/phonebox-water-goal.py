@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Update the daily water intake goal (ml) in PhoneBox config and reload the panel."""
 
+from __future__ import annotations
+
 import json
 import sys
 import urllib.error

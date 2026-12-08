@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Antigravity lifecycle hook: switches phone to the Antigravity tab and shows real-time summaries."""
 
+from __future__ import annotations
+
 import datetime
 import json
 import os
