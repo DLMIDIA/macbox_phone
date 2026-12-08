@@ -1,30 +1,22 @@
-# MacBox Phone — Scripts e Adaptações Locais (macOS + Galaxy A36 + Antigravity)
+# MacBox Phone — Adaptações Locais (macOS + Galaxy A36 + Google Antigravity)
 
-Esta pasta reúne as adaptações criadas para transformar um **Samsung Galaxy A36** em um painel lateral completo para **macOS** com foco exclusivo no **Google Antigravity / Gemini**.
+Esta pasta reúne todos os scripts criados para transformar um **Samsung Galaxy A36** em um painel lateral dedicado para **macOS** com foco exclusivo no **Google Antigravity / Gemini**.
 
-## Arquivos incluídos
+## Scripts incluídos
 
 | Arquivo | Função |
 |---|---|
-| `antigravity-phonebox-hook.py` | Hook de ciclo de vida do Antigravity (`SessionStart` e `Stop`) configurado em `~/.gemini/config/hooks.json`. Publica status em `/api/push/antigravity` e dispara notificações em `/api/notify` (som, vibração e despertar de tela). |
-| `phonebox-monitor.py` | Serviço recorrente (executado a cada 60s via `launchd`) que monitora o uso do SSD principal (`/`) e volumes externos, dispara alertas quando passa de 90% (com cooldown de 4h) e atualiza o card de status do Gemini/Antigravity. |
-| `phonebox-speedtest.py` | Executa o `/usr/bin/networkQuality -c` nativo do macOS para medir Download/Upload (Mbps), Responsiveness (RPM) e latência, publicando em `/api/push/speedtest` e notificando o painel. |
-| `agy-keychain-bridge.sh` | Wrapper leve para `~/.gemini/bin/agy` que preserva o acesso ao Keychain do macOS quando o `PhoneBoxAgent` sonda a cota via CLI (`AGY_CLI_DISABLE_AUTO_UPDATE=true`). |
+| [antigravity-phonebox-hook.py](antigravity-phonebox-hook.py) | Hook do Antigravity (`SessionStart` e `Stop`) em `~/.gemini/config/hooks.json`. Lê o resumo real do último turno no `transcriptPath`, mantém histórico das 5 últimas execuções, atualiza `/api/push/antigravity` e envia notificação com `"page": "work"` para abrir automaticamente a aba **Antigravity Live** no celular. |
+| [phonebox-monitor.py](phonebox-monitor.py) | Serviço executado a cada 60s via `launchd` (`com.phonebox.monitor.plist`). Monitora o SSD principal (`/`) com alerta automático quando ultrapassa `90%`, verifica as cotas do Antigravity e dispara **alerta automático quando qualquer cota atinge `95%`** (para avisar antes de acabar e trocar de conta). |
+| [phonebox-speedtest.py](phonebox-speedtest.py) | Executa o comando nativo `networkQuality -c` do macOS para medir Download/Upload (Mbps), Responsiveness (RPM) e latência, publicando em `/api/push/speedtest`. |
+| [phonebox-water-goal.py](phonebox-water-goal.py) | Recebe o valor em ml escolhido pelo botão **Meta Água (ml)** no celular, atualiza `goalMl` do widget `water-intake` no `config.json` e recarrega o painel imediatamente. |
+| [agy-keychain-bridge.sh](agy-keychain-bridge.sh) | Ponte para `~/.gemini/bin/agy` que preserva a autenticação do macOS Keychain quando o agente consulta as cotas do CLI `agy`. |
 
-## Recursos ativados no Galaxy A36
+## Recursos ativos no Galaxy A36
 
-- **Google Antigravity exclusivo:** `codexBar.providers = ["antigravity"]`, `antigravity.sessions = true`, `antigravity.shareSessionTitles = true` (Claude Code e Codex desativados).
-- **Clima e Fuso:** cidade configurada para **Goiânia (`-16.67861, -49.25389`)** e relógio mundial em **Brasília (`America/Sao_Paulo`)**, idioma **`pt-BR`**.
-- **Páginas com rotação automática (15s):**
-  - `Início`: relógio, clima de Goiânia, status Antigravity, Spotify/Now Playing, CPU, GPU, RAM, Rede.
-  - `Resumo`: anel de cota Gemini 5h, medidor de SSD Mac, último Speedtest, status ativo Gemini/Agy, Top Processos e Sessões recentes.
-  - `Antigravity`: cotas de 5h e semanal com previsão de reset.
-  - `Sessões`: histórico de chats do Antigravity + GitHub.
-  - `Sistema & SSD`: gráficos de CPU, GPU, Rede + Ping e barras de RAM/SSDs.
-  - `Foco & Água`: timer Pomodoro (25/5/15 min), rastreador nativo de **Hidratação** (meta 2000 ml + lembrete a cada 60 min) e caixa de notificações.
-  - `Processos`, `Atalhos` (incluindo **Speedtest**, **Desligar Tela** e **Ligar Tela** via `caffeinate -u -t 2`) e `Música`.
-- **Proteção Super AMOLED & Modo Launcher:** `pixelShift: true`, `homeScreen: true` (`HomeAlias` como tela inicial), conexão via **Wi-Fi** e **USB**.
-
-## Nota sobre múltiplas contas Google no Antigravity
-
-O `PhoneBoxAgent` monitora nativamente **uma conta Antigravity ativa por vez** (a conta conectada no Antigravity IDE / CLI `agy` no Mac, atualizando automaticamente os limites e o horário de reset quando você alterna de conta no Mac). O projeto não armazena nem gerencia múltiplas credenciais OAuth do Google simultaneamente.
+- **Google Antigravity exclusivo:** apenas `"antigravity"` em `codexBar.providers`, com histórico de sessões (`antigravity.sessions = true`) e títulos visíveis (`shareSessionTitles = true`).
+- **Mudança automática para a aba do Antigravity:** ao concluir qualquer tarefa (`Stop`), o painel muda automaticamente para a aba **Antigravity Live** exibindo o resumo em tempo real do que foi executado.
+- **Alerta de cota em 95%:** quando a cota de 5h ou semanal atinge `95%`, o celular vibra, toca som e exibe o aviso para troca de conta.
+- **Clima e fuso:** configurado para **Goiânia (`-16.67861, -49.25389`)**, horário de **Brasília (`America/Sao_Paulo`)** e idioma **`pt-BR`**.
+- **Foco & Água:** Pomodoro (`25/5/15 min`), controle nativo de **Hidratação** (com lembrete a cada 60 min), botão **Meta Água (ml)** editável direto pelo celular (`500` a `6000` ml) e inbox de notificações.
+- **SSD, Speedtest e Tela:** monitoramento do SSD com alerta em `90%`, Speedtest por toque, botões **Desligar Tela** e **Ligar Tela** (`caffeinate -u -t 2`), rotação automática a cada `15s`, proteção OLED (`pixelShift`) e modo launcher (`HomeAlias`).
